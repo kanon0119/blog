@@ -21,15 +21,17 @@ if (!Number.isSafeInteger(issue.number) || issue.number < 1) {
 }
 
 const section = kind === "Tweet" ? "tweets" : "posts";
-const [tagField, ...postFields] = section === "posts"
-  ? formFields.split(/^### (投稿日時|Slug)[ \t]*\n/m)
-  : [formFields];
+const [tagField, ...formOptions] = formFields.split(/^### (投稿日時|Slug|公開設定)[ \t]*\n/m);
 const fields = new Map();
-for (let index = 0; index < postFields.length; index += 2) {
-  const value = postFields[index + 1].trim();
-  fields.set(postFields[index], value === "_No response_" ? "" : value);
+for (let index = 0; index < formOptions.length; index += 2) {
+  const value = formOptions[index + 1].trim();
+  fields.set(formOptions[index], value === "_No response_" ? "" : value);
 }
-const date = publicationDate(fields.get("投稿日時"), issue.created_at);
+const date = publicationDate(section === "posts" ? fields.get("投稿日時") : "", issue.created_at);
+const visibility = fields.get("公開設定") || "公開";
+if (visibility !== "公開" && visibility !== "非公開") {
+  throw new Error("公開設定は「公開」か「非公開」を選択してください。");
+}
 const tags = tagField.trim() === "_No response_" ? [] :
   [...new Set(tagField.split(/[,、，]/).map(tag => tag.trim()).filter(Boolean))];
 const usedSlugs = new Set();
@@ -71,6 +73,8 @@ const metadata = {
   title: section === "tweets" ? slug + ".md" : title,
   slug,
   date,
+  ...(section === "posts" && fields.get("投稿日時") ? { publishDate: date } : {}),
+  ...(visibility === "非公開" ? { draft: true } : {}),
   tags,
   params: { issue_number: issue.number },
 };
@@ -134,9 +138,5 @@ function publicationDate(value, createdAt) {
     throw new Error("投稿日時に存在しない日付が指定されています。");
   }
 
-  const instant = new Date(time + "+09:00");
-  if (instant.getTime() > Date.now()) {
-    throw new Error("投稿日時には現在より前の日時を指定してください。");
-  }
-  return instant.toISOString();
+  return new Date(time + "+09:00").toISOString();
 }

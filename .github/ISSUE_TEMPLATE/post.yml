@@ -10,7 +10,7 @@ body:
     id: published-at
     attributes:
       label: 投稿日時
-      description: "過去記事を投稿するときに指定します。日本時間で YYYY-MM-DD または YYYY-MM-DD HH:MM。日付のみなら午前0時、空欄なら Issue の作成日時です。"
+      description: "日本時間で YYYY-MM-DD または YYYY-MM-DD HH:MM。未来の日時は予約投稿になります。日付のみなら午前0時、空欄なら Issue の作成日時です。"
       placeholder: "2024-06-15 18:30"
   - type: input
     id: slug
@@ -18,6 +18,15 @@ body:
       label: Slug
       description: "新規記事の URL に使います。半角英小文字・数字・ハイフンで入力してください。空欄ならタイトルから自動生成します。"
       placeholder: "my-first-post"
+  - type: dropdown
+    id: visibility
+    attributes:
+      label: 公開設定
+      description: "ブログへの掲載を切り替えます。どちらを選んでも、この公開リポジトリの Issue や Git 履歴にある本文は閲覧できます。"
+      options: ["公開", "非公開"]
+      default: 0
+    validations:
+      required: true
   - type: textarea
     id: content
     attributes:

@@ -7,6 +7,15 @@ body:
     attributes:
       label: Tweet のタグ
       description: "タグは任意です。複数ある場合はカンマで区切ってください。"
+  - type: dropdown
+    id: visibility
+    attributes:
+      label: 公開設定
+      description: "ブログへの掲載を切り替えます。どちらを選んでも、この公開リポジトリの Issue や Git 履歴にある本文は閲覧できます。"
+      options: ["公開", "非公開"]
+      default: 0
+    validations:
+      required: true
   - type: textarea
     id: content
     attributes:
