@@ -2,7 +2,7 @@ name: Sync blog article
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, deleted]
 
 permissions:
   contents: write
@@ -12,6 +12,9 @@ jobs:
   sync:
     if: github.event.sender.id == github.event.repository.owner.id
     runs-on: ubuntu-latest
+    concurrency:
+      group: sync-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
     outputs:
       publish: ${{ steps.sync.outputs.publish }}
     steps:
@@ -21,6 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_ACTION: ${{ github.event.action }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
@@ -29,8 +33,12 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch --no-tags origin "refs/heads/$DEFAULT_BRANCH"
             git checkout --detach FETCH_HEAD
-            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/blog-issue.json"
-            result=$(node scripts/sync-issue.mjs "$RUNNER_TEMP/blog-issue.json")
+            if [[ "$ISSUE_ACTION" == deleted ]]; then
+              result=$(node scripts/sync-issue.mjs "$GITHUB_EVENT_PATH" --delete)
+            else
+              gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/blog-issue.json"
+              result=$(node scripts/sync-issue.mjs "$RUNNER_TEMP/blog-issue.json")
+            fi
             if [[ "$result" != article ]]; then
               exit 0
             fi
