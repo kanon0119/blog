@@ -1,0 +1,5 @@
+{{ define "main" }}
+  <h1>新着</h1>
+  {{ $entries := where site.RegularPages "Section" "in" (slice "tweets" "posts") }}
+  {{ partial "entries.html" $entries }}
+{{ end }}

@@ -1,0 +1,16 @@
+name: "Tweet を投稿"
+description: "短い投稿を書く"
+title: "Tweet"
+body:
+  - type: input
+    id: tags
+    attributes:
+      label: Tweet のタグ
+      description: "タグは任意です。複数ある場合はカンマで区切ってください。"
+  - type: textarea
+    id: content
+    attributes:
+      label: 本文
+      description: "Markdown が使えます。Issue のタイトルはブログの画面に表示されません。"
+    validations:
+      required: true

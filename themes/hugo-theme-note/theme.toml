@@ -1,0 +1,3 @@
+name = "hugo-theme-note"
+description = "A Japanese-first reading theme for Hugo"
+min_version = "0.146.0"

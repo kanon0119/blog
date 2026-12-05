@@ -1,0 +1,41 @@
+name: Sync blog article
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  sync:
+    if: github.event.sender.id == github.event.repository.owner.id
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Update Markdown
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin "refs/heads/$DEFAULT_BRANCH"
+            git checkout --detach FETCH_HEAD
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/blog-issue.json"
+            node scripts/sync-issue.mjs "$RUNNER_TEMP/blog-issue.json"
+            git add -- content/tweets content/posts
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -m "Sync blog Issue #$ISSUE_NUMBER"
+            if git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          exit 1

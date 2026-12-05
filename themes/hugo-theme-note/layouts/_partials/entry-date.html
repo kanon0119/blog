@@ -1,0 +1,2 @@
+{{- $japanTime := .Date.UTC.Add (time.ParseDuration "9h") -}}
+<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $japanTime.Format "2006/01/02 15:04" }}</time>

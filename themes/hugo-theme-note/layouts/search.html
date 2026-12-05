@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  <form id="search" role="search" data-index="{{ "index.json" | relURL }}">
+    <label for="query">検索語</label>
+    <input id="query" name="q" type="search" required>
+    <button type="submit">検索</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+  <noscript><p>検索には JavaScript が必要です。</p></noscript>
+  <script type="module" src="{{ "search.js" | relURL }}"></script>
+{{ end }}

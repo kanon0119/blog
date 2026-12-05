@@ -1,0 +1,11 @@
+{{ define "main" }}
+  {{ $isTweet := eq .Section "tweets" }}
+  <article class="entry article-page{{ if $isTweet }} article-page--tweet{{ end }}">
+    <header class="article-header">
+      {{ if not $isTweet }}<h1>{{ .Title }}</h1>{{ end }}
+      {{ partial "entry-date.html" . }}
+    </header>
+    <div class="prose">{{ .Content }}</div>
+    {{ partial "entry-tags.html" . }}
+  </article>
+{{ end }}

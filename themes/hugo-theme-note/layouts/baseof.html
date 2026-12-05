@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if and (not .IsHome) (or (ne .Section "tweets") (not .IsPage)) }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
+  {{ $stylesheet := resources.Get "css/blog.css" | fingerprint }}
+  <link rel="stylesheet" href="{{ $stylesheet.RelPermalink }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-title" href="{{ "" | relURL }}">{{ site.Title }}</a>
+      <nav aria-label="メインメニュー">
+        <a href="{{ "tweets/" | relURL }}"{{ if eq .Section "tweets" }} aria-current="true"{{ end }}>Tweets</a>
+        <a href="{{ "posts/" | relURL }}"{{ if eq .Section "posts" }} aria-current="true"{{ end }}>Posts</a>
+        <a href="{{ "search/" | relURL }}"{{ if eq .Section "search" }} aria-current="page"{{ end }}>検索</a>
+      </nav>
+    </div>
+  </header>
+  <main class="main-content">{{ block "main" . }}{{ end }}</main>
+</body>
+</html>

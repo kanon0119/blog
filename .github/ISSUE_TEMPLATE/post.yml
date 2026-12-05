@@ -1,0 +1,15 @@
+name: "Post を投稿"
+description: "ブログ記事を書く"
+body:
+  - type: input
+    id: tags
+    attributes:
+      label: Post のタグ
+      description: "タグは任意です。複数ある場合はカンマで区切ってください。"
+  - type: textarea
+    id: content
+    attributes:
+      label: 本文
+      description: "Markdown が使えます。Issue のタイトルが記事のタイトルになります。"
+    validations:
+      required: true

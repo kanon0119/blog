@@ -1,0 +1,9 @@
+{{- $entries := slice -}}
+{{- $pages := where site.RegularPages "Section" "in" (slice "tweets" "posts") -}}
+{{- range $pages.ByDate.Reverse -}}
+  {{- $title := "" -}}
+  {{- if eq .Section "posts" }}{{ $title = .Title }}{{ end -}}
+  {{- $japanTime := .Date.UTC.Add (time.ParseDuration "9h") -}}
+  {{- $entries = $entries | append (dict "url" .RelPermalink "title" $title "date" ($japanTime.Format "2006/01/02 15:04") "text" (.Plain | htmlUnescape) "tags" (default (slice) .Params.tags)) -}}
+{{- end -}}
+{{- $entries | jsonify -}}
