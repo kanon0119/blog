@@ -6,6 +6,12 @@ body:
     attributes:
       label: Post のタグ
       description: "タグは任意です。複数ある場合はカンマで区切ってください。"
+  - type: input
+    id: published-at
+    attributes:
+      label: 投稿日時
+      description: "過去記事を投稿するときに指定します。日本時間で YYYY-MM-DD または YYYY-MM-DD HH:MM。日付のみなら午前0時、空欄なら Issue の作成日時です。"
+      placeholder: "2024-06-15 18:30"
   - type: textarea
     id: content
     attributes:
