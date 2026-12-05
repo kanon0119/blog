@@ -1,0 +1,8 @@
+baseURL = 'https://kanon0119.github.io/blog/'
+locale = 'ja-JP'
+title = 'かのんのメモ帖'
+timeZone = 'Asia/Tokyo'
+theme = 'hugo-theme-note'
+
+[outputs]
+home = ['html', 'rss', 'json']
