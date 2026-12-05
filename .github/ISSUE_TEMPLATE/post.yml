@@ -12,6 +12,12 @@ body:
       label: 投稿日時
       description: "過去記事を投稿するときに指定します。日本時間で YYYY-MM-DD または YYYY-MM-DD HH:MM。日付のみなら午前0時、空欄なら Issue の作成日時です。"
       placeholder: "2024-06-15 18:30"
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: "新規記事の URL に使います。半角英小文字・数字・ハイフンで入力してください。空欄ならタイトルから自動生成します。"
+      placeholder: "my-first-post"
   - type: textarea
     id: content
     attributes:

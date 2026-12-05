@@ -21,10 +21,15 @@ if (!Number.isSafeInteger(issue.number) || issue.number < 1) {
 }
 
 const section = kind === "Tweet" ? "tweets" : "posts";
-const [tagField, dateField = ""] = section === "posts"
-  ? formFields.split(/^### 投稿日時[ \t]*\n/m, 2)
+const [tagField, ...postFields] = section === "posts"
+  ? formFields.split(/^### (投稿日時|Slug)[ \t]*\n/m)
   : [formFields];
-const date = publicationDate(dateField.trim(), issue.created_at);
+const fields = new Map();
+for (let index = 0; index < postFields.length; index += 2) {
+  const value = postFields[index + 1].trim();
+  fields.set(postFields[index], value === "_No response_" ? "" : value);
+}
+const date = publicationDate(fields.get("投稿日時"), issue.created_at);
 const tags = tagField.trim() === "_No response_" ? [] :
   [...new Set(tagField.split(/[,、，]/).map(tag => tag.trim()).filter(Boolean))];
 const usedSlugs = new Set();
@@ -52,30 +57,65 @@ if (existing && existing.section !== section) {
 }
 
 let slug = existing?.slug;
+const title = section === "posts" ? issue.title.trim() : "";
+if (section === "posts" && !title) throw new Error("The post title is required.");
 if (!slug && section === "tweets") {
   do {
     slug = randomBytes(8).toString("hex");
   } while (usedSlugs.has(slug));
 } else if (!slug) {
-  slug = "post-" + issue.number;
-  if (usedSlugs.has(slug)) throw new Error("The post slug is already in use.");
+  slug = postSlug(fields.get("Slug"), title, issue.number, usedSlugs);
 }
 
-const title = section === "tweets" ? slug + ".md" : issue.title.trim();
-if (!title) throw new Error("The post title is required.");
-
 const metadata = {
-  title,
+  title: section === "tweets" ? slug + ".md" : title,
   slug,
   date,
   tags,
   params: { issue_number: issue.number },
 };
-const source = JSON.stringify(metadata) + "\n\n" + markdown + "\n";
+const source = JSON.stringify(metadata) + "\n\n" + renderYouTubeEmbeds(markdown) + "\n";
 if (source !== existing?.source) {
   await writeFile(join("content", section, slug + ".md"), source, "utf8");
 }
 console.log("article");
+
+function renderYouTubeEmbeds(markdown) {
+  let fence = "";
+  return markdown.split("\n").map(line => {
+    const marker = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1].startsWith(fence) && !marker[2].trim()) fence = "";
+      return line;
+    }
+    if (fence || !/^ {0,3}<iframe\b[^<>]*>\s*<\/iframe>\s*$/i.test(line)) return line;
+    const video = /\s+src=["']https:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})(?:\?[^"']*)?["']/i.exec(line);
+    return video ? "{{< youtube " + video[1] + " >}}" : line;
+  }).join("\n");
+}
+
+function postSlug(custom, title, number, usedSlugs) {
+  const reserved = /^(?:aux|con|nul|prn|com[1-9]|lpt[1-9]|index(?:-html)?)$/;
+  if (custom) {
+    if (custom.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(custom) || reserved.test(custom)) {
+      throw new Error("Slug は半角英小文字・数字・ハイフンで80文字以内にしてください。予約名は使えません。");
+    }
+    if (usedSlugs.has(custom)) throw new Error("その Slug は既に使われています。");
+    return custom;
+  }
+
+  const normalized = title.normalize("NFKC").toLowerCase().normalize("NFC")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-+|-+$/g, "");
+  const base = Array.from(normalized).slice(0, 50).join("").replace(/-+$/, "") || "post-" + number;
+  if (!reserved.test(base) && !usedSlugs.has(base)) return base;
+
+  let slug = base + "-" + number;
+  for (let suffix = 2; usedSlugs.has(slug); suffix++) {
+    slug = base + "-" + number + "-" + suffix;
+  }
+  return slug;
+}
 
 function publicationDate(value, createdAt) {
   if (!value || value === "_No response_") {
