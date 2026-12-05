@@ -8,6 +8,6 @@
 
 最近めっきり音楽を聴かなくなったが、久々にLo-Fi Hiphopを聴きながらこの記事を書いた。
 
-{{< youtube bmXwyiUg1JuIWm6x >}}
+{{< youtube Uf9vubG4BnY >}}
 
 夜中のLo-Fi Hiphopって葛根湯くらい沁みる。
