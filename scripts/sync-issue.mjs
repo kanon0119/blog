@@ -71,3 +71,4 @@ const source = JSON.stringify(metadata) + "\n\n" + markdown + "\n";
 if (source !== existing?.source) {
   await writeFile(join("content", section, slug + ".md"), source, "utf8");
 }
+console.log("article");
