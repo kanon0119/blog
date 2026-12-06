@@ -1,13 +1,19 @@
 {{ range .ByDate.Reverse }}
   <article class="entry">
-    {{ if eq .Section "tweets" }}
-      <a href="{{ .RelPermalink }}">{{ partial "entry-date.html" . }}</a>
+    {{ $isTweet := eq .Section "tweets" }}
+    {{ if $isTweet }}
       <div class="prose">{{ .Content }}</div>
     {{ else }}
       <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      {{ partial "entry-date.html" . }}
     {{ end }}
-    {{ partial "entry-tags.html" . }}
+    <div class="entry-meta">
+      {{ if $isTweet }}
+        <a href="{{ .RelPermalink }}">{{ partial "entry-date.html" . }}</a>
+      {{ else }}
+        {{ partial "entry-date.html" . }}
+      {{ end }}
+      {{ partial "entry-tags.html" . }}
+    </div>
   </article>
 {{ else }}
   <p>記事はまだありません。</p>
