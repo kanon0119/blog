@@ -6,15 +6,17 @@
   <title>{{ if and (not .IsHome) (or (ne .Section "tweets") (not .IsPage)) }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
   {{ $stylesheet := resources.Get "css/blog.css" | fingerprint }}
   <link rel="stylesheet" href="{{ $stylesheet.RelPermalink }}">
+  {{ $searchShortcut := resources.Get "js/search-shortcut.js" | fingerprint }}
+  <script src="{{ $searchShortcut.RelPermalink }}" defer></script>
 </head>
-<body>
+<body{{ if and .IsPage (eq .Section "posts") }} class="post-page"{{ end }}>
   <header class="site-header">
     <div class="site-header-inner">
       <a class="site-title" href="{{ "" | relURL }}">{{ site.Title }}</a>
       <nav aria-label="メインメニュー">
         <a href="{{ "tweets/" | relURL }}"{{ if eq .Section "tweets" }} aria-current="true"{{ end }}>Tweets</a>
         <a href="{{ "posts/" | relURL }}"{{ if eq .Section "posts" }} aria-current="true"{{ end }}>Posts</a>
-        <a href="{{ "search/" | relURL }}"{{ if eq .Section "search" }} aria-current="page"{{ end }}>検索</a>
+        <a id="site-search-link" href="{{ "search/" | relURL }}" aria-keyshortcuts="Control+K"{{ if eq .Section "search" }} aria-current="page"{{ end }}>検索</a>
       </nav>
     </div>
   </header>

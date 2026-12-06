@@ -1,8 +1,17 @@
 {{ define "main" }}
+  <section class="search-tags" aria-labelledby="search-tags-title">
+    <h2 id="search-tags-title">タグ</h2>
+    {{ with site.Taxonomies.tags }}
+      <ul class="search-tag-list">
+        {{ range .Alphabetical }}
+          <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}<sub>{{ .Count }}</sub></a></li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </section>
   <h1>{{ .Title }}</h1>
   <form id="search" role="search" data-index="{{ "index.json" | relURL }}">
-    <label for="query">検索語</label>
-    <input id="query" name="q" type="search" required>
+    <input id="query" name="q" type="search" aria-label="検索語" required>
     <button type="submit">検索</button>
   </form>
   <p id="search-status" role="status"></p>
