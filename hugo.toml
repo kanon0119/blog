@@ -1,6 +1,6 @@
 baseURL = 'https://kanon0119.github.io/blog/'
 locale = 'ja-JP'
-title = 'かのんのメモ帖'
+title = '茄音のメモ帖'
 timeZone = 'Asia/Tokyo'
 theme = 'hugo-theme-note'
 
