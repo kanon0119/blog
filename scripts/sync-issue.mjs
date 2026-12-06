@@ -77,6 +77,12 @@ if (source !== existing?.source) {
   await writeFile(join("content", section, slug + ".md"), source, "utf8");
 }
 console.log("article");
+if (section === "tweets") {
+  const preview = markdown.replace(/\s+/g, " ").trim();
+  const characters = [...new Intl.Segmenter("ja").segment(preview)];
+  const issueTitle = characters.length > 60 ? preview.slice(0, characters[60].index).trimEnd() + "…" : preview;
+  if (issueTitle !== issue.title) console.log(issueTitle);
+}
 
 async function findArticles(issueNumber) {
   const usedSlugs = new Set();

@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: write
-  issues: read
+  issues: write
 
 jobs:
   sync:
@@ -28,6 +28,14 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          finish_sync() {
+            if [[ "$result" == *$'\n'* ]]; then
+              tweet_title="$(printf '%s\n' "$result" | tail -n 1)"
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" \
+                --raw-field "title=$tweet_title" --silent
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3 4 5; do
@@ -39,17 +47,17 @@ jobs:
               gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/blog-issue.json"
               result=$(node scripts/sync-issue.mjs "$RUNNER_TEMP/blog-issue.json")
             fi
-            if [[ "$result" != article ]]; then
+            if [[ "$result" != article && "$result" != article$'\n'* ]]; then
               exit 0
             fi
             git add -- content/tweets content/posts
             if git diff --cached --quiet; then
-              echo "publish=true" >> "$GITHUB_OUTPUT"
+              finish_sync
               exit 0
             fi
             git commit -m "Sync blog Issue #$ISSUE_NUMBER"
             if git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"; then
-              echo "publish=true" >> "$GITHUB_OUTPUT"
+              finish_sync
               exit 0
             fi
             sleep "$attempt"
