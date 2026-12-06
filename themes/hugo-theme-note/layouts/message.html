@@ -1,0 +1,6 @@
+{{ define "main" }}
+  {{ $formURL := "https://docs.google.com/forms/d/e/1FAIpQLSeNAX2J8Vdibs040SslJOFYZJEWGO6uPmldEZm1l3S5wZU4Iw/viewform" }}
+  <h1>{{ .Title }}</h1>
+  <iframe class="message-form" src="{{ $formURL }}?embedded=true" title="メッセージ送信フォーム" width="620" height="600">読み込んでいます…</iframe>
+  <p><a href="{{ $formURL }}">Google フォームで開く</a></p>
+{{ end }}

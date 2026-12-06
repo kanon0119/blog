@@ -71,6 +71,7 @@ a {
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem 1.25rem;
   font-size: 0.875rem;
 }
@@ -83,6 +84,24 @@ a {
 .site-header nav a[aria-current] {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.site-header nav .nav-icon {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  border-radius: 0.25rem;
+}
+
+.nav-icon svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.site-header nav .nav-icon:hover,
+.site-header nav .nav-icon[aria-current] {
+  background: var(--surface);
 }
 
 .main-content {
@@ -316,6 +335,13 @@ a {
   border-block-start: 1px solid var(--line);
   margin-block-start: 2.75rem;
   padding-block-start: 1rem;
+}
+
+.message-form {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 620px;
+  border: 0;
 }
 
 .search-tags {

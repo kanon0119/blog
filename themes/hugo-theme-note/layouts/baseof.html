@@ -16,7 +16,18 @@
       <nav aria-label="メインメニュー">
         <a href="{{ "tweets/" | relURL }}"{{ if eq .Section "tweets" }} aria-current="true"{{ end }}>Tweets</a>
         <a href="{{ "posts/" | relURL }}"{{ if eq .Section "posts" }} aria-current="true"{{ end }}>Posts</a>
-        <a id="site-search-link" href="{{ "search/" | relURL }}" aria-keyshortcuts="Control+K"{{ if eq .Section "search" }} aria-current="page"{{ end }}>検索</a>
+        <a class="nav-icon" href="{{ "message/" | relURL }}" aria-label="メッセージ"{{ if eq .Section "message" }} aria-current="page"{{ end }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m4 7 8 6 8-6"/>
+          </svg>
+        </a>
+        <a class="nav-icon" id="site-search-link" href="{{ "search/" | relURL }}" aria-label="検索" aria-keyshortcuts="Control+K"{{ if eq .Section "search" }} aria-current="page"{{ end }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <circle cx="10.5" cy="10.5" r="6"/>
+            <path d="m15 15 5 5"/>
+          </svg>
+        </a>
       </nav>
     </div>
   </header>
